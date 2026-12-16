@@ -27,6 +27,8 @@ Run the installer on the device hosting SillyTavern. Requires SillyTavern 1.19+ 
 3. Choose **English** or **Русский**, select your SillyTavern folder, and confirm.
 4. Restart SillyTavern and reload the browser page.
 
+What the installer and the pack change on your machine: [What the pack reads, sends and changes](#what-the-pack-reads-sends-and-changes).
+
 Select OpenRouter and an active saved key to show the budget icon. The interface follows SillyTavern’s language, with English as the fallback.
 
 ### Android / Termux
@@ -44,6 +46,23 @@ node "$HOME/qol-pack-installer/SillyTavern-QoL-Pack/resources/bin/install.mjs"
 Follow the wizard, entering your SillyTavern path if needed, usually `~/SillyTavern`. Start SillyTavern again and reload the page.
 
 After installation, you can delete `~/qol-pack.zip` and `~/qol-pack-installer`.
+
+### Checking the download
+
+Each release has a `SillyTavern-QoL-Pack-<version>.zip.sha256` file beside the ZIP, holding the ZIP's SHA-256. To check a download, save that file into the folder with the ZIP and run there, with the version in place of `<version>`:
+
+```bash
+# macOS
+shasum -a 256 -c SillyTavern-QoL-Pack-<version>.zip.sha256
+# Linux
+sha256sum -c SillyTavern-QoL-Pack-<version>.zip.sha256
+# Windows
+certutil -hashfile SillyTavern-QoL-Pack-<version>.zip SHA256
+```
+
+macOS and Linux answer `OK`. Windows prints the ZIP's SHA-256, which must equal the first word in the `.sha256` file; that file opens in Notepad. The check looks for the ZIP under its release name: the Termux commands above save it as `qol-pack.zip`, so rename it to the release's name first.
+
+The installer also compares its own files with the list that comes in the ZIP before it changes anything, and the updater does the same with every release it downloads. Both lists come from the same release as the ZIP, so these checks find a damaged or incomplete download.
 
 ## Updates
 
@@ -151,6 +170,19 @@ With **Example Messages Behavior** on **Gradual push-out** (SillyTavern's defaul
 It leaves out nothing where it cannot save, and SillyTavern trims the chat as usual: while prompt caching is not active, with Vector Storage for chats on, where the prompt changes before the chat history from turn to turn (dice or a random macro there, a group chat with the default preset), and while the chat still fits. The line under the checkbox says whether it is active in this chat, and why not when it is not.
 
 The chunk size is chosen for you: 30% of the history, more at a small context size so that a chunk lasts ten replies, and never more than half. To set it yourself, enter a share from 10 to 50 in **Long chats: chunk size, % of history** under **Advanced** in the Settings. A larger chunk saves more and leaves the model less history; a smaller one the reverse. Leave the field empty for the automatic size.
+
+## What the pack reads, sends and changes
+
+The pack is a browser extension and a server plugin. A server plugin runs inside SillyTavern's server and can reach whatever SillyTavern can, your saved keys included. That holds for every server plugin, so this is what this one does.
+
+- Your OpenRouter key: the server plugin reads the key you saved in SillyTavern and sends it to `openrouter.ai` alone, to read the key's limit and usage and to ask what a stopped reply cost. SillyTavern's own credits check reads the key the same way. The key never goes to the browser, into a file of the pack's or into the server's console, and the pack does not need `allowKeysExposure`.
+- What leaves your machine: requests to OpenRouter, as above, and to GitHub, for the update check (at most once in six hours unless you press **Check for updates**) and for a release you choose to install. Nothing else: no statistics, no error reports, nothing to the author. The browser extension talks to your own SillyTavern only.
+- Your chats: the extension reads the requests SillyTavern sends to OpenRouter and the usage that comes back, to show what a reply cost. It changes a request where a feature says so: [prompt caching](#prompt-caching) marks it once you switch that on, and the Continue and Reasoning Effort fixes change one the model would refuse. It keeps no chat text, with one exception you start yourself: a diagnostic session keeps short excerpts in your browser ([Caching diagnostics](#caching-diagnostics)). A chat gets its reply costs and, for caching, fingerprints of its messages.
+- What it keeps on the server: in your SillyTavern user's data folder, under `openrouter-key-budget`, one entry per request (time, model, provider, cost, token counts) and the figures of the last key check. The folder is named by a value made from the key that neither holds it nor confirms a guess; the random secret behind it is saved in SillyTavern's `secrets.json` as `qol_pack_key_identity`. [Removing the pack](#removing-the-pack) deletes all of this for your SillyTavern user.
+- What the installer changes: it copies two folders, `plugins/openrouter-key-budget` and `public/scripts/extensions/third-party/openrouter-key-budget`, and sets `enableServerPlugins: true` in `config.yaml` (and `extensions.enabled`, if it was off). That setting lets SillyTavern load any plugin in `plugins/`, not this one alone. The config and the replaced folders are copied to `backups/openrouter-key-budget` first and stay there until you delete them. The installer reads no key.
+- SillyTavern's internals: SillyTavern gives plugins and extensions no interface for much of this, so the pack uses internal parts of it, such as its secrets functions, its model list and its prompt manager. A SillyTavern update can therefore break a feature until the pack follows. If it changes how the key is read, the key widget says that the pack does not support that SillyTavern version yet, and **About & updates** still installs the release that does.
+- Facts about models: OpenRouter's model list is read as it is, but it leaves out two things the pack needs for each Claude model, its smallest cacheable prompt and where OpenRouter puts a system message. Those are written into the pack. A model newer than your version works; prompt caching is more careful with it until a release names it.
+- The source: the source repository is private. What you install is not hidden: the extension and the server plugin are plain, unminified JavaScript in the ZIP's `resources` folder (`index.js`, `server/*.mjs`). [Checking the download](#checking-the-download) has the checksums.
 
 ## Removing the pack
 
