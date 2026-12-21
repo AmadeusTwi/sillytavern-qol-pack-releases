@@ -14,7 +14,7 @@ Small quality-of-life improvements for SillyTavern.
 - **Swipe with another model:** When you swipe or regenerate the last reply, tap another model to write it instead, or to write one more swipe with it; your selected model stays as it is. See [Swipe with another model](#swipe-with-another-model).
 - **Continue and prefill on Claude 4.6+ and Gemini 3.6+:** Continue, impersonate, extensions’ background requests, **Start Reply With** and prefill presets work on Claude 4.6 and later and on Gemini 3.6 and later through OpenRouter, which otherwise refuses them. On by default; see [Continue and prefill on Claude 4.6+ and Gemini 3.6+](#continue-and-prefill-on-claude-46-and-gemini-36).
 - **Reasoning Effort “Minimum” on models that must reason:** With **Reasoning Effort** on **Minimum** and **Request model reasoning** off, a model that cannot stop reasoning through OpenRouter (GPT-5, Gemini, GLM 5.3 and others) answers with the least reasoning it allows instead of failing with “Reasoning is mandatory for this endpoint and cannot be disabled”; every other request goes out exactly as SillyTavern built it.
-- **Prompt caching:** Pay about a tenth of the normal price for the part of each prompt that repeats, with Claude and Qwen models through OpenRouter. Off by default; see [Prompt caching](#prompt-caching). The key widget’s Details show what caching saved in a **Saved by caching** row.
+- **Prompt caching:** Pay about a tenth of the normal price for the part of each prompt that repeats, with Claude, Qwen and OpenAI GPT-5.6 and later models through OpenRouter. Off by default; see [Prompt caching](#prompt-caching). The key widget’s Details show what caching saved in a **Saved by caching** row.
 
 Preferences: **Extensions → SillyTavern QoL Pack → Settings**.
 
@@ -104,9 +104,11 @@ It is on by default. To send SillyTavern’s request unchanged, and get the erro
 
 ## Prompt caching
 
-Tick **Prompt caching** in **Extensions → SillyTavern QoL Pack → Settings** to use it with Claude and Qwen models through OpenRouter. The pack marks the part of each chat request that repeats the previous request, and the model charges that part at about a tenth of the normal price for an hour after it was last used. Saving it costs more than the normal price once (twice for Claude, 1.25 times for Qwen), so the pack saves only what it expects to be read often enough, and pauses caching in a chat that costs more with it than without it.
+Tick **Prompt caching** in **Extensions → SillyTavern QoL Pack → Settings** to use it with Claude, Qwen and OpenAI GPT-5.6 and later models through OpenRouter. The pack marks the part of each chat request that repeats the previous request, and the model charges that part at about a tenth of the normal price for an hour after it was last used. Saving it costs more than the normal price once (twice for Claude, 1.25 times for Qwen), so the pack saves only what it expects to be read often enough, and pauses caching in a chat that costs more with it than without it.
 
-The line under the checkbox says whether caching is active, and why not when it is not. Some models cache by themselves, without markers (OpenAI, Gemini, DeepSeek and others): the line says that the model takes no cache markers, and what its own caching saved still shows beside the reply and in the **Saved by caching** row.
+OpenAI GPT-5.6 and later (Astra, Sol, Terra, Luna) cache on their own and charge 1.25 times the normal price for every save, with or without the pack, for half an hour. Their own caching reads only the prompts before the chat history when you use a prompt placed in the chat at a depth, such as an Author’s Note, and once a chat outgrows its context size. The pack marks the message before such a prompt, so the next message reads up to it, and **Cache long chats** keeps an outgrown chat’s history readable.
+
+The line under the checkbox says whether caching is active, and why not when it is not. Some models cache by themselves, without markers (OpenAI before GPT-5.6, Gemini, DeepSeek and others): the line says that the model takes no cache markers, and what its own caching saved still shows beside the reply and in the **Saved by caching** row.
 
 <a id="what-reduces-the-saving"></a><a id="a-preset-prompt-you-switch-on-and-off"></a><a id="caching-diagnostics"></a><a id="cache-long-chats"></a>The rest is in the [prompt caching guide](PROMPT_CACHING.md):
 
